@@ -1,0 +1,7 @@
+[project]
+name = "pessimistic-optimistic-locks"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "psycopg>=3.3.9",
+]
