@@ -50,7 +50,7 @@ def withdraw(label: str) -> None:
         # 4-5. subtract 80 from the value YOU read, then UPDATE
         new_balance = balance - 80
         conn.execute(
-            "UPDATE accounts SET balance = balance - %s WHERE name = 'Caio';",
+            "UPDATE accounts SET balance = %s WHERE name = 'Caio';",
             (new_balance,), #this last comma is weird, I'll forget why it's needed soon
         )
 
