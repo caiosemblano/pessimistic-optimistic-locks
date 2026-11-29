@@ -5,6 +5,21 @@ import threading
 DSN = "postgresql://root:root@localhost:5444/bank-account"
 barrier = threading.Barrier(2)
 
+def main() -> None:
+    reset()
+    t1 = threading.Thread(target=withdraw, args=("Caio from phone 1",))
+    t2 = threading.Thread(target=withdraw, args=("Caio from phone 2",))
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+    with psycopg.connect(DSN) as conn:
+        final = conn.execute(
+            "SELECT id, name, balance FROM accounts WHERE name = 'Caio';"
+        ).fetchone()
+        print(f"Final: {final}")
+
+
 def reset():
     with psycopg.connect(DSN) as conn:
         row = conn.execute( # just found out that RETURNING existed [seems good :) ]
@@ -43,7 +58,8 @@ def withdraw(label: str) -> None:
         print(f"withdraw {label} wrote {new_balance}")
         # 7. commit when leaving `with`
 
-
+if __name__ == "__main__":
+    main()
 
 
 
