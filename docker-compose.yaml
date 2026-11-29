@@ -1,2 +1,15 @@
 services:
-  $END$
+  postgres:
+    image: postgres:19-alpine
+    container_name: why-locks
+    environment:
+      POSTGRES_DB: bank-account
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5444:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
