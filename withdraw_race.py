@@ -48,14 +48,18 @@ def withdraw(label: str) -> None:
         barrier.wait()
 
         # 4-5. subtract 80 from the value YOU read, then UPDATE
-        new_balance = balance - 80
+        withdraw_ammount = 80
         conn.execute(
-            "UPDATE accounts SET balance = %s WHERE name = 'Caio';",
-            (new_balance,), #this last comma is weird, I'll forget why it's needed soon
+            "UPDATE accounts SET balance = balance - %s WHERE name = 'Caio';",
+            (withdraw_ammount,),
         )
 
+        balance = conn.execute(
+            "SELECT balance from accounts WHERE name = 'Caio';"
+        ).fetchone()[0]
+
         # 6
-        print(f"withdraw {label} wrote {new_balance}")
+        print(f"withdraw {label} wrote {balance}")
         # 7. commit when leaving `with`
 
 if __name__ == "__main__":
