@@ -39,27 +39,24 @@ def reset():
 
 def withdraw(label: str) -> None:
     with psycopg.connect(DSN) as conn:
-        # 1-2. own connection + transaction ; read balance
-        row = conn.execute(
-            "SELECT balance from accounts WHERE name = 'Caio';"
-        ).fetchone()
-        balance = row[0]
-        print(f"{label} reads R${balance}")
+        with conn.cursor() as cur:
+            with conn.transaction():
+                row = cur.execute(
+                    "SELECT balance FROM accounts WHERE name = 'Caio' FOR UPDATE;"
+                ).fetchone()
 
-        # 3. wait until the other client has also read
-        barrier.wait()
+                if row is None:
+                    raise ValueError("Account not found") # Or Caio not found
+                withdraw_ammount = 80
+                balance = row[0]
+                if balance < withdraw_ammount:
+                    raise ValueError("Account balance cannot be negative")
 
-        # 4-5. subtract 80 from the value YOU read, then UPDATE
-        new_balance = balance - 80
-        conn.execute(
-            "UPDATE accounts SET balance = %s WHERE name = 'Caio';",
-            (new_balance,),  # this last comma is weird, I'll forget why it's needed soon
-        )
 
-        # 6
-        print(f"withdraw {label} wrote {new_balance}")
-        # 7. commit when leaving `with`
-
+                conn.execute(
+                    "UPDATE accounts SET balance = balance - %s WHERE name = 'Caio';",
+                    (withdraw_ammount,),
+                )
 
 if __name__ == "__main__":
     main()

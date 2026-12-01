@@ -48,7 +48,7 @@ def withdraw(label: str) -> None:
         barrier.wait()
         withdraw_ammount = 80
 
-        if balance < 0: # To show that this won't trigger!!
+        if balance < withdraw_ammount: # To show that this won't trigger!!
             raise ValueError("Account balance cannot be negative")
 
         # 4-5. subtract 80 from the value YOU read, then UPDATE
